@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Heroes - Examen Diagnóstico</title>
+    <!-- Tailwind CSS para los estilos responsivos y lúdicos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React y ReactDOM -->
+    <script src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
+    <!-- Babel para compilar JSX en el navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- FontAwesome para iconos (Micrófono, Bocina, etc.) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Fredoka One (Letra redondeada e infantil) y Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 30px 30px;
+            overscroll-behavior: none;
+        }
+        h1, h2, h3, .kid-font {
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 1px;
+        }
+        /* Botones con efecto 3D estilo juego */
+        .btn-3d {
+            transition: all 0.1s;
+            box-shadow: 0 6px 0px rgba(0,0,0,0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px rgba(0,0,0,0.2);
+        }
+        .bounce-anim {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-15px);}
+            60% {transform: translateY(-7px);}
+        }
+        .pulse-anim {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        
+        // Base de datos de preguntas organizadas por categoría y nivel
+        const questionsData = {
+            listening: {
+                instruction: "¡Hola, pequeño héroe! 🎧\nEscucha con atención el audio y toca el dibujo correcto.\n¡Recuerda, solo puedes escucharlo 2 veces!",
+                color: "bg-blue-500",
+                icon: "fa-headphones",
+                questions: [
+                    { id: 'l1', level: 1, type: 'listening', text: "Look! It's a big backpack. The backpack is blue.", options: [{img: "🎒 🟦", label: "Blue backpack", correct: true}, {img: "🎒 🟥", label: "Red backpack", correct: false}, {img: "📘 🟦", label: "Blue book", correct: false}] },
+                    { id: 'l2', level: 2, type: 'listening', text: "Where is my toy robot? Oh, look! The robot is under the bed.", options: [{img: "🛏️ 🤖", label: "On bed", correct: false}, {img: "📦 🤖", label: "In box", correct: false}, {img: "🤖 \n 🛏️", label: "Under bed", correct: true, desc: "Robot under bed"}] },
+                    { id: 'l3', level: 3, type: 'listening', text: "Every day, Mike wakes up early. He has breakfast with his family at eight o'clock.", options: [{img: "😴 🛏️", label: "Sleeping", correct: false}, {img: "🕗 🥣", label: "8:00 Breakfast", correct: true}, {img: "🕓 ⚽", label: "4:00 Playing", correct: false}] },
+                    { id: 'l4', level: 4, type: 'listening', text: "Excuse me, how do I get to the pet shop? Go straight ahead and turn right. The pet shop is next to the big hospital.", options: [{img: "🗺️ 🐕 🏫", label: "Pet + School", correct: false}, {img: "🗺️ 🐕 🏥", label: "Pet + Hospital", correct: true}, {img: "🗺️ 🚒 🏥", label: "Fire + Hospital", correct: false}] },
+                    { id: 'l5', level: 5, type: 'listening', text: "Last Saturday, Lucy didn't go to the beach. She stayed at home and cooked a delicious chocolate cake with her grandmother.", options: [{img: "🏖️ 👧", label: "Beach", correct: false}, {img: "📺 👧", label: "TV alone", correct: false}, {img: "👵 👧 🎂", label: "Grandma & Cake", correct: true}] },
+                    { id: 'l6', level: 6, type: 'listening', text: "Monkeys and bears live in different places. The monkey lives in the jungle. It has a long tail and it is much smaller than the brown bear.", options: [{img: "🌴 🐒 🐻", label: "Jungle Small Monkey", correct: true}, {img: "🧊 🐻‍❄️ 🐟", label: "Polar Bear", correct: false}, {img: "🦍 🎪", label: "Big Monkey", correct: false}] },
+                    { id: 'l7', level: 7, type: 'listening', text: "Many years ago, Neil Armstrong became a famous astronaut. In 1969, he traveled in a big rocket and became the first human to walk on the moon.", options: [{img: "🔬 👨‍🔬", label: "Scientist", correct: false}, {img: "🌕 🧑‍🚀 🚀", label: "Astronaut Moon", correct: true}, {img: "✈️ 👨‍✈️", label: "Pilot", correct: false}] },
+                ]
+            },
+            grammar: {
+                instruction: "¡Súper! Ahora mira las imágenes con atención y selecciona la respuesta o palabra correcta.\n¡Es muy fácil! 🧩",
+                color: "bg-green-500",
+                icon: "fa-puzzle-piece",
+                questions: [
+                    { id: 'g1', level: 1, type: 'mc', text: "Look at the picture. How many pencils are there?", sticker: "✏️ ✏️ ✏️ ✏️", options: [{label: "Two", correct: false}, {label: "Four", correct: true}, {label: "Ten", correct: false}] },
+                    { id: 'g2', level: 2, type: 'mc', text: "Look at the girl and her father.\n\"This is ______ dad.\"", sticker: "👨‍👧", options: [{label: "my", correct: true}, {label: "his", correct: false}, {label: "her", correct: false}] },
+                    { id: 'g3', level: 3, type: 'mc', text: "Look at the boy with the soccer ball.\n\"He ______ play soccer very well.\"", sticker: "👦 ⚽", options: [{label: "can", correct: true}, {label: "can't", correct: false}, {label: "is", correct: false}] },
+                    { id: 'g4', level: 4, type: 'mc', text: "Tom has a fever.\n\"He ______ stay in bed.\"", sticker: "🤒", options: [{label: "never", correct: false}, {label: "should", correct: true}, {label: "shouldn't", correct: false}, {label: "always", correct: false}] },
+                    { id: 'g5', level: 5, type: 'mc', text: "\"Yesterday, we ______ at the park cleaning the green areas.\"", sticker: "🌳 🗑️", options: [{label: "are", correct: false}, {label: "was", correct: false}, {label: "were", correct: true}, {label: "going to", correct: false}] },
+                    { id: 'g6', level: 6, type: 'mc', text: "Look at the three animals.\n\"The cheetah is the ______ animal of all.\"", sticker: "🐆 🦁 🐕", options: [{label: "faster", correct: false}, {label: "fastest", correct: true}, {label: "more fast", correct: false}, {label: "fast", correct: false}] },
+                ]
+            },
+            reading: {
+                instruction: "¡Genial! Lee esta pequeña historia mágica con tu dedito. 📖\nDespués, escoge el dibujo o la palabra que responde a la pregunta.",
+                color: "bg-purple-500",
+                icon: "fa-book-open",
+                questions: [
+                    { id: 'r1', level: 1, type: 'mc', context: "Hello! This is a dog. It is red. 🐕", text: "What color is the dog?", options: [{label: "Blue", correct: false}, {label: "Red", correct: true}, {label: "Yellow", correct: false}] },
+                    { id: 'r2', level: 2, type: 'mc', context: "Today is sunny! ☀️ My toy car 🚗 is in the living room under the table.", text: "Where is the toy car?", options: [{label: "On the sofa", correct: false}, {label: "In the kitchen", correct: false}, {label: "Under the table", correct: true}] },
+                    { id: 'r3', level: 3, type: 'mc', context: "Lucy wakes up at seven o'clock. She has a delicious breakfast of milk and pancakes 🥞. Then she puts on her green school dress 👗.", text: "What does Lucy do after breakfast?", options: [{label: "She goes to bed", correct: false}, {label: "She gets dressed", correct: true}, {label: "She plays video games", correct: false}] },
+                    { id: 'r4', level: 4, type: 'mc', context: "Welcome to Toy Town! To go to the Bookstore 📚, go straight ahead and turn left at the red light. It is next to the big supermarket 🛒.", text: "According to the text, where is the Bookstore?", options: [{label: "Behind the school", correct: false}, {label: "Next to the supermarket", correct: true}, {label: "Far from the town", correct: false}, {label: "In front of the hospital", correct: false}] },
+                    { id: 'r5', level: 5, type: 'mc', context: "Last summer, my family traveled to a beautiful mountain ⛰️. We lived in a small eco-cabin. We didn't waste water 💧 and always recycled our plastic trash ♻️.", text: "What did the family do to help the planet?", options: [{label: "They built a skyscraper", correct: false}, {label: "They didn't waste water and recycled trash", correct: true}, {label: "They went to a roller coaster", correct: false}] },
+                    { id: 'r6', level: 6, type: 'mc', context: "Thomas Alva Edison 💡 was a brilliant scientist born in 1847. He loved doing experiments. Although many people thought his ideas were crazy, he invented the light bulb because he was a very hardworking person who never gave up.", text: "Why did Thomas Edison successfully invent the light bulb?", options: [{label: "Because he was clumsy", correct: false}, {label: "Because he was a hardworking person who never gave up", correct: true}, {label: "Because he wanted to travel to other planets", correct: false}] },
+                ]
+            },
+            writing: {
+                instruction: "¡Vamos a escribir con letras mágicas! ✍️\nCompleta el espacio vacío o toca las palabras para formarlas correctamente.",
+                color: "bg-orange-500",
+                icon: "fa-pencil-alt",
+                questions: [
+                    { id: 'w1', level: 1, type: 'mc', context: "📖", text: "Complete the missing letters: B _ _ K", options: [{label: "A - A", correct: false}, {label: "O - O", correct: true}, {label: "E - E", correct: false}] },
+                    { id: 'w2', level: 2, type: 'mc', context: "🌧️", text: "It ______ rainy today.", options: [{label: "are", correct: false}, {label: "is", correct: true}, {label: "am", correct: false}] },
+                    { id: 'w3', level: 3, type: 'mc', context: "🍳", text: "Every day, the chef ______ (cook) healthy food.", options: [{label: "cook", correct: false}, {label: "cooks", correct: true}, {label: "cooking", correct: false}] },
+                    { id: 'w4', level: 4, type: 'order', context: "Order the words to make a correct sentence:", text: "I always brush my teeth.", words: ["teeth", "always", "I", "brush", "my"], correctOrder: ["I", "always", "brush", "my", "teeth"] },
+                    { id: 'w5', level: 5, type: 'mc', context: "🌱👦👧", text: "They ________________________ plant a tree tomorrow.", options: [{label: "is going to", correct: false}, {label: "are going to", correct: true}, {label: "went to", correct: false}] },
+                    { id: 'w6', level: 6, type: 'mc', context: "📚", text: "A library is a public building ____________ you can read interesting books.", options: [{label: "which", correct: false}, {label: "where", correct: true}, {label: "because", correct: false}] },
+                ]
+            },
+            speaking: {
+                instruction: "¡Es hora de usar tu voz! 🎤\nMira los stickers de ayuda. Presiona el micrófono gigante y cuéntame en inglés qué ves o qué harías.",
+                color: "bg-pink-500",
+                icon: "fa-microphone",
+                questions: [
+                    { id: 's1', level: 1, type: 'speak', text: "What is your name and how are you today?", hints: [{img: "👋", text: "Hello!"}, {img: "😃", text: "Happy"}] },
+                    { id: 's2', level: 2, type: 'speak', text: "Look at the window. What's the weather like?", hints: [{img: "☀️", text: "Sunny"}, {img: "🌡️", text: "Hot"}] },
+                    { id: 's3', level: 3, type: 'speak', text: "What do you like doing in your free time?", hints: [{img: "📚", text: "Read"}, {img: "🚲", text: "Bike"}] },
+                    { id: 's4', level: 4, type: 'speak', text: "What is the advice when a person has a headache?", hints: [{img: "💊", text: "Pill"}, {img: "🛏️", text: "Bed"}] },
+                    { id: 's5', level: 5, type: 'speak', text: "What are your responsibilities at home after school?", hints: [{img: "🛏️", text: "Make bed"}, {img: "🍽️", text: "Dishes"}] },
+                    { id: 's6', level: 6, type: 'speak', text: "How can we protect wild animals in the jungle?", hints: [{img: "🌱", text: "Plant trees"}, {img: "🚫🪓", text: "Don't cut"}] },
+                ]
+            }
+        };
+
+        const rubric = {
+            1: { name: "Smart Heroes 1 (Nivel A1.1)", desc: "El estudiante se encuentra en una etapa de alfabetización inicial. Muestra nociones hiper-básicas o nulas de comandos, números (1-10) y colores. Requiere un entorno lúdico basado en TPR." },
+            2: { name: "Smart Heroes 2 (Nivel A1.2)", desc: "Reconoce el abecedario e instrucciones aisladas, pero carece de la estructura gramatical elemental (Verbo To Be, demostrativos y posesivos) para describir familia, emociones o partes de la casa." },
+            3: { name: "Smart Heroes 3 (Nivel A1+)", desc: "Describe su entorno de forma estática. Comete errores críticos al intentar expresar rutinas diarias continuas, reglas de tercera persona (-s/-es), o habilidades condicionales con 'Can'." },
+            4: { name: "Smart Heroes 4 (Nivel A2.1)", desc: "Demuestra fluidez en rutinas en presente. Su limitación radica en funciones comunicativas de orientación espacial compleja (direcciones, mapas) y consejos de salud utilizando 'Should/Shouldn'." },
+            5: { name: "Smart Heroes 5 (Nivel A2.2)", desc: "Maneja adverbios de frecuencia y recomendaciones de salud. Carece de herramientas sintácticas para narrar experiencias en pasado, cuantificar abstractos o planes futuros con 'Going to'." },
+            6: { name: "Smart Heroes 6 (Nivel A2+)", desc: "Interactúa en la vida real con soltura. Su tope se encuentra en la decodificación de textos abstractos largos (biografías), el uso preciso de adjetivos superlativos largos y cláusulas relativas." },
+            7: { name: "Perfil de Egreso Completo (B1+)", desc: "¡Aprobó todos los bloques! Posee una competencia lingüística sólida que supera los estándares de la serie escolar primaria actual. Es capaz de conceptualizar hechos científicos y producir textos complejos. Listo para Secundaria." }
+        };
+
+        const categories = Object.keys(questionsData);
+
+        function App() {
+            const [stage, setStage] = React.useState('welcome'); // welcome, instruction, quiz, results
+            const [studentName, setStudentName] = React.useState('');
+            const [studentAge, setStudentAge] = React.useState(null);
+            
+            const [currentCatIdx, setCurrentCatIdx] = React.useState(0);
+            const [currentQuesIdx, setCurrentQuesIdx] = React.useState(0);
+            const [answers, setAnswers] = React.useState({}); // format: { qId: { correct: boolean, val: string, level: number } }
+            
+            const [audioPlays, setAudioPlays] = React.useState(0);
+            const [speakingStatus, setSpeakingStatus] = React.useState('idle'); // idle, recording, done
+            
+            // Para la pregunta de ordenar palabras
+            const [orderedWords, setOrderedWords] = React.useState([]);
+            const [availableWords, setAvailableWords] = React.useState([]);
+
+            
+            const currentCategory = categories[currentCatIdx];
+            const catData = currentCategory ? questionsData[currentCategory] : null;
+            const currentQuestion = catData ? catData.questions[currentQuesIdx] : null;
+
+            const handleStart = (e) => {
+                e.preventDefault();
+                if(studentName.trim() && studentAge) {
+                    setStage('instruction');
+                }
+            };
+
+            const nextQuestion = () => {
+                // Reset estados específicos de pregunta
+                setAudioPlays(0);
+                setSpeakingStatus('idle');
+                setOrderedWords([]);
+                
+                if (currentQuesIdx < catData.questions.length - 1) {
+                    setCurrentQuesIdx(currentQuesIdx + 1);
+                    setStage('quiz');
+                } else {
+                    if (currentCatIdx < categories.length - 1) {
+                        setCurrentCatIdx(currentCatIdx + 1);
+                        setCurrentQuesIdx(0);
+                        setStage('instruction');
+                    } else {
+                        calculateResults();
+                    }
+                }
+            };
+
+            // Reproductor de Audio Sintetizado (TTS)
+            const playAudio = (text) => {
+                if (audioPlays < 2 && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); // Detener audios anteriores
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.85; // Un poco más lento para niños
+                    utterance.pitch = 1.1;
+                    
+                    window.speechSynthesis.speak(utterance);
+                    setAudioPlays(prev => prev + 1);
+                }
+            };
+
+            const handleAnswer = (isCorrect, val) => {
+                setAnswers(prev => ({
+                    ...prev,
+                    [currentQuestion.id]: { correct: isCorrect, val, level: currentQuestion.level, type: currentQuestion.type }
+                }));
+                setTimeout(() => nextQuestion(), 400); // Pequeña pausa para feedback visual
+            };
+
+            // Lógica para ordenar palabras
+            React.useEffect(() => {
+                if (currentQuestion && currentQuestion.type === 'order') {
+                    // Mezclar palabras visualmente
+                    setAvailableWords([...currentQuestion.words].sort(() => Math.random() - 0.5));
+                    setOrderedWords([]);
+                }
+            }, [currentQuestion]);
+
+            const handleWordClick = (word, fromBox) => {
+                if (fromBox === 'available') {
+                    setAvailableWords(prev => prev.filter(w => w !== word));
+                    setOrderedWords(prev => [...prev, word]);
+                } else {
+                    setOrderedWords(prev => prev.filter(w => w !== word));
+                    setAvailableWords(prev => [...prev, word]);
+                }
+            };
+
+            const checkOrder = () => {
+                const userSentence = orderedWords.join(" ");
+                const correctSentence = currentQuestion.correctOrder.join(" ");
+                handleAnswer(userSentence === correctSentence, userSentence);
+            };
+
+            // Lógica para Simular Grabación (Speaking)
+            const handleRecord = () => {
+                if (speakingStatus !== 'idle') return;
+                setSpeakingStatus('recording');
+                setTimeout(() => {
+                    setSpeakingStatus('done');
+                    // Siempre pasamos el speaking para no frustrar, pero lo guardamos en answers
+                    setAnswers(prev => ({
+                        ...prev,
+                        [currentQuestion.id]: { correct: true, val: "Audio Recorded", level: currentQuestion.level, type: 'speak' }
+                    }));
+                }, 3000);
+            };
+
+            const [finalResult, setFinalResult] = React.useState(null);
+
+            const calculateResults = () => {
+                // Agrupar respuestas por Nivel de Libro (1 al 6)
+                // Se asume que cada nivel tiene 5 preguntas (1L, 1G, 1R, 1W, 1S)
+                // Nivel 7 tiene 1 de listening extra.
+                
+                let assignedLevel = 7; // Asumimos el más alto inicialmente
+                let failedLevel = null;
+
+                for (let lvl = 1; lvl <= 6; lvl++) {
+                    const levelQuestions = Object.values(answers).filter(a => a.level === lvl);
+                    if (levelQuestions.length === 0) continue;
+
+                    const correctCount = levelQuestions.filter(a => a.correct).length;
+                    const totalCount = levelQuestions.length; // Usualmente 5
+                    
+                    // Regla de dominio: 80% o más. 80% de 5 es 4.
+                    const passThreshold = totalCount * 0.8;
+
+                    if (correctCount < passThreshold) {
+                        assignedLevel = lvl;
+                        failedLevel = lvl;
+                        break; // CASCADA: Se detiene en el primer nivel no superado
+                    }
+                }
+
+                setFinalResult({
+                    level: assignedLevel,
+                    data: rubric[assignedLevel]
+                });
+                setStage('results');
+            };
+
+            if (stage === 'welcome') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full border-4 border-yellow-400 text-center relative overflow-hidden">
+                            <div className="absolute top-[-20px] left-[-20px] text-6xl opacity-20">🚀</div>
+                            <div className="absolute bottom-[-20px] right-[-20px] text-6xl opacity-20">🌟</div>
+                            
+                            <h1 className="text-4xl text-blue-600 mb-2 font-black">Smart Heroes</h1>
+                            <h2 className="text-xl text-purple-500 font-bold mb-6">Examen Diagnóstico</h2>
+                            
+                            <form onSubmit={handleStart} className="space-y-6 relative z-10">
+                                <div>
+                                    <label className="block kid-font text-gray-700 text-lg mb-2">Mi Nombre es:</label>
+                                    <input 
+                                        type="text" 
+                                        required
+                                        value={studentName}
+                                        onChange={(e) => setStudentName(e.target.value)}
+                                        className="w-full px-4 py-3 rounded-2xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none text-center text-xl shadow-inner font-bold text-gray-700"
+                                        placeholder="Escribe tu nombre..."
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label className="block kid-font text-gray-700 text-lg mb-2">Tengo:</label>
+                                    <div className="flex justify-center gap-4">
+                                        <button 
+                                            type="button"
+                                            onClick={() => setStudentAge(6)}
+                                            className={`w-24 h-24 rounded-full text-3xl btn-3d font-black flex items-center justify-center transition-colors ${studentAge === 6 ? 'bg-yellow-400 text-white border-4 border-yellow-500' : 'bg-gray-100 text-gray-400 border-2 border-gray-200'}`}
+                                        >
+                                            6<br/><span className="text-sm block leading-tight">años</span>
+                                        </button>
+                                        <button 
+                                            type="button"
+                                            onClick={() => setStudentAge(7)}
+                                            className={`w-24 h-24 rounded-full text-3xl btn-3d font-black flex items-center justify-center transition-colors ${studentAge === 7 ? 'bg-green-400 text-white border-4 border-green-500' : 'bg-gray-100 text-gray-400 border-2 border-gray-200'}`}
+                                        >
+                                            7<br/><span className="text-sm block leading-tight">años</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    className={`w-full py-4 rounded-2xl text-2xl text-white font-black btn-3d uppercase tracking-wider ${studentName && studentAge ? 'bg-blue-500 hover:bg-blue-600 bounce-anim' : 'bg-gray-300 cursor-not-allowed'}`}
+                                    disabled={!studentName || !studentAge}
+                                >
+                                    ¡Comenzar! <i className="fas fa-play ml-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'instruction') {
+                return (
+                    <div className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-500 ${catData.color}`}>
+                        <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-lg w-full text-center">
+                            <div className={`w-24 h-24 mx-auto rounded-full ${catData.color} text-white flex items-center justify-center text-5xl mb-6 shadow-lg`}>
+                                <i className={`fas ${catData.icon}`}></i>
+                            </div>
+                            <h2 className="text-3xl font-black mb-4 uppercase text-gray-800">{currentCategory}</h2>
+                            <p className="text-xl text-gray-600 font-bold whitespace-pre-line mb-8 leading-relaxed">
+                                {catData.instruction}
+                            </p>
+                            <button 
+                                onClick={() => setStage('quiz')}
+                                className="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 px-8 py-4 rounded-2xl text-2xl font-black btn-3d w-full"
+                            >
+                                ¡Entendido! <i className="fas fa-thumbs-up ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'quiz' && currentQuestion) {
+                const progressPct = ((currentCatIdx * 6 + currentQuesIdx) / 31) * 100; // Aprox total qs
+
+                return (
+                    <div className="min-h-screen flex flex-col p-4 md:p-8">
+                        {/* Header & Progress */}
+                        <div className="w-full max-w-3xl mx-auto flex justify-between items-center mb-6">
+                            <div className={`px-4 py-2 rounded-xl text-white font-black uppercase text-lg flex items-center gap-2 ${catData.color}`}>
+                                <i className={`fas ${catData.icon}`}></i> {currentCategory}
+                            </div>
+                            <div className="w-1/2 bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+                                <div className={`h-4 rounded-full transition-all duration-500 ${catData.color}`} style={{width: `${progressPct}%`}}></div>
+                            </div>
+                            <div className="text-gray-500 font-bold kid-font">
+                                Lvl {currentQuestion.level}
+                            </div>
+                        </div>
+
+                        {/* Question Card */}
+                        <div className="bg-white rounded-3xl shadow-xl p-6 md:p-10 max-w-3xl w-full mx-auto border-b-8 border-gray-200 flex-grow flex flex-col justify-center">
+                            
+                            {}
+                            {currentQuestion.sticker && (
+                                <div className="flex justify-center mb-6">
+                                    <div className="bg-yellow-50 border-4 border-dashed border-yellow-300 rounded-3xl p-6 flex items-center justify-center shadow-md transform rotate-1 hover:rotate-0 transition-all duration-300 min-w-[150px] max-w-xs">
+                                        <span className="text-6xl md:text-7xl filter drop-shadow animate-pulse">{currentQuestion.sticker}</span>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Mostrar contexto de lectura si existe */}
+                            {currentQuestion.context && currentQuestion.type !== 'order' && (
+                                <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 mb-6 text-xl text-gray-700 font-semibold text-center leading-relaxed">
+                                    {currentQuestion.context}
+                                </div>
+                            )}
+
+                            {}
+                            {/* Mostrar texto de pregunta principal (Para Grammar y Reading) */}
+                            {currentQuestion.text && currentQuestion.type !== 'order' && currentQuestion.type !== 'listening' && (
+                                <h3 className="text-2xl md:text-3xl text-center font-black text-gray-800 mb-8 whitespace-pre-line">
+                                    {currentQuestion.text}
+                                </h3>
+                            )}
+
+                            {/* Mostrar instrucción específica para la sección de Listening */}
+                            {currentQuestion.type === 'listening' && (
+                                <h3 className="text-2xl md:text-3xl text-center font-black text-gray-800 mb-8">
+                                    Which picture matches the description?
+                                </h3>
+                            )}
+
+                            {/* Mostrar instrucción para la sección de Order (evita mostrar la respuesta) */}
+                            {currentQuestion.type === 'order' && (
+                                <h3 className="text-2xl md:text-3xl text-center font-black text-gray-800 mb-8 whitespace-pre-line">
+                                    {currentQuestion.context}
+                                </h3>
+                            )}
+
+                            {/* Lógica Específica por Tipo de Pregunta */}
+
+                            {/* 1. LISTENING */}
+                            {currentQuestion.type === 'listening' && (
+                                <div className="text-center">
+                                    <button 
+                                        onClick={() => playAudio(currentQuestion.text)}
+                                        disabled={audioPlays >= 2}
+                                        className={`w-32 h-32 rounded-full text-5xl mb-8 btn-3d mx-auto flex items-center justify-center
+                                            ${audioPlays >= 2 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-400 pulse-anim'}`}
+                                    >
+                                        <i className="fas fa-volume-up"></i>
+                                    </button>
+                                    <p className="font-bold text-gray-500 mb-6 kid-font">
+                                        Escuchado: {audioPlays}/2 veces
+                                    </p>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        {currentQuestion.options.map((opt, i) => (
+                                            <button 
+                                                key={i} 
+                                                onClick={() => handleAnswer(opt.correct, opt.label)}
+                                                className="bg-gray-50 hover:bg-blue-50 border-4 border-gray-200 hover:border-blue-400 rounded-2xl p-6 btn-3d flex flex-col items-center justify-center gap-4 transition-colors"
+                                            >
+                                                <div className="text-6xl md:text-7xl whitespace-pre-line">{opt.img}</div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* 2. MULTIPLE CHOICE (Grammar, Reading, simple Writing) */}
+                            {currentQuestion.type === 'mc' && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-auto">
+                                    {currentQuestion.options.map((opt, i) => (
+                                        <button 
+                                            key={i} 
+                                            onClick={() => handleAnswer(opt.correct, opt.label)}
+                                            className="bg-gray-100 hover:bg-yellow-100 border-4 border-gray-200 hover:border-yellow-400 text-gray-700 hover:text-yellow-800 text-2xl font-black p-6 rounded-2xl btn-3d transition-colors"
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* 3. ORDER WORDS (Writing Avanzado) */}
+                            {currentQuestion.type === 'order' && (
+                                <div className="flex flex-col items-center gap-8">
+                                    {/* Caja de Respuesta */}
+                                    <div className="w-full min-h-[100px] border-4 border-dashed border-orange-300 rounded-2xl p-4 flex flex-wrap gap-2 items-center justify-center bg-orange-50">
+                                        {orderedWords.length === 0 && <span className="text-gray-400 font-bold">Toca las palabras para formar la oración...</span>}
+                                        {orderedWords.map((w, i) => (
+                                            <button 
+                                                key={`ans-${i}`}
+                                                onClick={() => handleWordClick(w, 'ordered')}
+                                                className="bg-orange-500 text-white px-4 py-2 rounded-xl text-2xl font-bold btn-3d"
+                                            >
+                                                {w}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    
+                                    {/* Palabras Disponibles */}
+                                    <div className="flex flex-wrap gap-3 justify-center">
+                                        {availableWords.map((w, i) => (
+                                            <button 
+                                                key={`av-${i}`}
+                                                onClick={() => handleWordClick(w, 'available')}
+                                                className="bg-white border-2 border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-2xl font-bold btn-3d hover:border-orange-400"
+                                            >
+                                                {w}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {availableWords.length === 0 && (
+                                        <button onClick={checkOrder} className="bg-green-500 text-white px-8 py-3 rounded-full text-2xl font-black btn-3d pulse-anim mt-4">
+                                            ¡Listo! <i className="fas fa-check ml-2"></i>
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* 4. SPEAKING */}
+                            {currentQuestion.type === 'speak' && (
+                                <div className="text-center flex flex-col items-center">
+                                    <p className="text-2xl font-bold text-gray-700 mb-8">{currentQuestion.text}</p>
+                                    
+                                    <div className="flex gap-6 mb-10 justify-center">
+                                        {currentQuestion.hints.map((h, i) => (
+                                            <div key={i} className="bg-pink-50 border-4 border-pink-200 rounded-2xl p-4 flex flex-col items-center w-32 shadow-sm transform rotate-[-2deg] even:rotate-[2deg]">
+                                                <span className="text-5xl mb-2">{h.img}</span>
+                                                <span className="font-bold text-pink-700">{h.text}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <button 
+                                        onPointerDown={handleRecord}
+                                        className={`w-32 h-32 rounded-full text-5xl mb-4 transition-all duration-300 flex items-center justify-center
+                                            ${speakingStatus === 'idle' ? 'bg-pink-500 text-white hover:bg-pink-600 btn-3d' : ''}
+                                            ${speakingStatus === 'recording' ? 'bg-red-500 text-white scale-110 pulse-anim shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''}
+                                            ${speakingStatus === 'done' ? 'bg-green-500 text-white scale-100 cursor-not-allowed' : ''}
+                                        `}
+                                    >
+                                        <i className={`fas ${speakingStatus === 'done' ? 'fa-check' : 'fa-microphone'}`}></i>
+                                    </button>
+
+                                    <div className="h-10">
+                                        {speakingStatus === 'idle' && <p className="text-gray-500 font-bold kid-font">Toca el micrófono y habla</p>}
+                                        {speakingStatus === 'recording' && <p className="text-red-500 font-black kid-font animate-pulse">¡Escuchando...</p>}
+                                        {speakingStatus === 'done' && <p className="text-green-500 font-black kid-font">¡Excelente trabajo!</p>}
+                                    </div>
+
+                                    {speakingStatus === 'done' && (
+                                        <button onClick={() => nextQuestion()} className="mt-8 bg-blue-500 text-white px-8 py-3 rounded-full text-2xl font-black btn-3d">
+                                            Siguiente <i className="fas fa-arrow-right ml-2"></i>
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'results' && finalResult) {
+                // Preparar resumen de preguntas para imprimir
+                const allQuestionsFlat = [];
+                categories.forEach(cat => {
+                    questionsData[cat].questions.forEach(q => {
+                        const ans = answers[q.id];
+                        allQuestionsFlat.push({
+                            cat, 
+                            lvl: q.level, 
+                            text: q.text || "Actividad interactiva", 
+                            correct: ans ? ans.correct : false,
+                            userVal: ans ? ans.val : 'N/A'
+                        });
+                    });
+                });
+
+                return (
+                    <div className="min-h-screen bg-gray-50 p-4 md:p-8 overflow-auto">
+                        <div className="max-w-4xl mx-auto">
+                            
+                            {/* Alerta de Captura de Pantalla */}
+                            <div className="bg-red-100 border-l-8 border-red-500 text-red-700 p-4 rounded-xl mb-6 shadow-md flex items-center justify-between">
+                                <div>
+                                    <p className="font-black text-xl"><i className="fas fa-camera mr-2"></i> ¡ATENCIÓN PADRES/MAESTROS!</p>
+                                    <p className="font-bold">Por favor, toma una captura de pantalla de esta hoja de resultados para no perder la información.</p>
+                                </div>
+                                <button onClick={() => window.print()} className="bg-white px-4 py-2 rounded-lg font-bold shadow text-gray-700 hover:bg-gray-100">Imprimir PDF</button>
+                            </div>
+
+                            {/* Tarjeta Principal de Resultados */}
+                            <div className="bg-white rounded-3xl shadow-xl overflow-hidden mb-8 border-4 border-blue-800">
+                                <div className="bg-blue-800 text-white p-8 text-center relative">
+                                    <h1 className="text-4xl kid-font mb-2">Certificado de Diagnóstico</h1>
+                                    <h2 className="text-2xl font-bold opacity-80">Centro de Idiomas CICI</h2>
+                                    
+                                    <div className="mt-8 bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/20">
+                                        <p className="text-lg uppercase tracking-widest mb-1">Estudiante</p>
+                                        <p className="text-4xl font-black text-yellow-300">{studentName}</p>
+                                        <p className="text-xl font-bold mt-2">Edad: {studentAge} años</p>
+                                    </div>
+                                </div>
+
+                                <div className="p-8">
+                                    <div className="text-center mb-8 border-b-2 border-gray-100 pb-8">
+                                        <h3 className="text-gray-500 font-bold uppercase tracking-wider mb-2">Nivel Sugerido (MCER)</h3>
+                                        <div className="text-4xl md:text-5xl font-black text-green-600 kid-font bg-green-50 inline-block px-8 py-4 rounded-3xl border-4 border-green-200">
+                                            {finalResult.data.name}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3 className="text-xl font-black text-gray-800 mb-4 flex items-center"><i className="fas fa-map-signs text-blue-500 mr-3"></i> Justificación Pedagógica y Curricular</h3>
+                                        <div className="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-xl">
+                                            <p className="text-lg text-gray-700 leading-relaxed font-semibold">
+                                                {finalResult.data.desc}
+                                            </p>
+                                        </div>
+                                        <p className="text-sm text-gray-400 mt-4 italic">* El resultado se basa en el sistema de evaluación en cascada, requiriendo un 80% de dominio por bloque temático (Libros 1 al 6).</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Desglose de Respuestas */}
+                            <div className="bg-white rounded-3xl shadow-xl p-8 border-4 border-gray-200">
+                                <h3 className="text-2xl font-black text-gray-800 mb-6 border-b-2 pb-4">Desglose Técnico de Respuestas</h3>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr className="bg-gray-100 text-gray-600 uppercase text-sm">
+                                                <th className="p-4 rounded-tl-xl">Libro</th>
+                                                <th className="p-4">Categoría</th>
+                                                <th className="p-4">Ítem / Pregunta Clave</th>
+                                                <th className="p-4 text-center rounded-tr-xl">Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {allQuestionsFlat.map((q, i) => (
+                                                <tr key={i} className="hover:bg-gray-50 transition-colors">
+                                                    <td className="p-4 font-black text-gray-500">Lvl {q.lvl}</td>
+                                                    <td className="p-4 font-bold capitalize text-blue-600">{q.cat}</td>
+                                                    <td className="p-4 text-gray-700 text-sm max-w-xs truncate" title={q.text}>{q.text}</td>
+                                                    <td className="p-4 text-center">
+                                                        {q.correct 
+                                                            ? <span className="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold"><i className="fas fa-check mr-1"></i> Correcto</span> 
+                                                            : <span className="inline-block bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-bold"><i className="fas fa-times mr-1"></i> Fallo</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div className="text-center mt-12 mb-8">
+                                <button onClick={() => window.location.reload()} className="bg-gray-800 text-white px-8 py-3 rounded-full text-xl font-bold hover:bg-gray-700 transition-colors">
+                                    <i className="fas fa-redo mr-2"></i> Realizar un nuevo diagnóstico
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                );
+            }
+
+            return null;
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
